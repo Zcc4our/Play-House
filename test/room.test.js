@@ -93,6 +93,20 @@ test('a full room refuses the guest without another attempt', t => {
   assert.match(errors[0], /已有两人/)
 })
 
+test('a signaling reconnect replaces an unanswered offer and ignores the old handshake', t => {
+  const { peer, connections, presence, tick, errors } = setup(t)
+  peer.reconnect()
+  peer.disconnect()
+  tick(1000)
+  assert.equal(connections.length, 2)
+  connections[0].emit('data', { kind: 'welcome' })
+  assert.deepEqual(presence, [])
+  connections[1].emit('data', { kind: 'welcome' })
+  tick(30000)
+  assert.deepEqual(presence, [true])
+  assert.deepEqual(errors, [])
+})
+
 test('repeated signaling outages cannot extend the initial connection timeout', t => {
   const { peer, tick, errors } = setup(t)
   peer.reconnect = () => peer.disconnect()

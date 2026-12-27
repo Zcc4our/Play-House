@@ -157,7 +157,16 @@ export function connectRoom({ host, code, iceServers = [], onReady, onPresence, 
     if (host) {
       if (ready && !paired) onPresence(false)
       connected()
-    } else join()
+    } else {
+      // An offer sent through the old signaling socket may never reach the host.
+      if (channel && !paired && !channel.peerConnection?.remoteDescription) {
+        const pending = channel
+        channel = undefined
+        clearTimeout(joinTimer)
+        pending.close()
+      }
+      join()
+    }
   })
   peer.on('connection', connection => {
     if (host) attach(connection)
