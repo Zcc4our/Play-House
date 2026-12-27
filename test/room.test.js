@@ -3,16 +3,17 @@ import { EventEmitter } from 'node:events'
 import { test } from 'node:test'
 import { connectRoom } from '../src/room.js'
 
-function setup(t, host = false) {
+function setup(t, host = false, iceServers = []) {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   let peer
   const connections = []
   const errors = []
   const presence = []
   class TestPeer extends EventEmitter {
-    constructor(id) {
+    constructor(id, options) {
       super()
       this.id = id
+      this.options = options
       peer = this
     }
     reconnect() {
@@ -37,13 +38,20 @@ function setup(t, host = false) {
     destroy() { this.destroyed = true }
   }
   const session = connectRoom({
-    host, code: 'ABCD2345', onReady() {},
+    host, code: 'ABCD2345', iceServers, onReady() {},
     onPresence: online => presence.push(online),
     onError: message => errors.push(message)
   }, TestPeer)
   t.after(() => session.close())
   return { peer, session, connections, errors, presence, tick: ms => t.mock.timers.tick(ms) }
 }
+
+test('room connections pass relay credentials to WebRTC while allowing direct connections', t => {
+  const server = { urls: 'turns:relay.example.invalid:443', username: 'test', credential: 'test-only' }
+  const { peer } = setup(t, true, [server])
+  assert.ok(peer.options.config.iceServers.includes(server))
+  assert.notEqual(peer.options.config.iceTransportPolicy, 'relay')
+})
 
 test('a waiting host keeps its ID after a network error and stops retrying on leave', t => {
   const { peer, session, tick, errors } = setup(t, true)

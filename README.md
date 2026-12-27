@@ -46,9 +46,13 @@ npm.cmd test
 npm.cmd run dev
 ```
 
-两个玩家打开同一个部署地址即可创建或加入房间。开发服务器默认绑定本机，适合同一台电脑的两个浏览器窗口。默认使用 PeerServer Cloud 配对，浏览器使用 WebRTC 直连同步游戏。
+两个玩家打开同一个部署地址即可创建或加入房间。开发服务器默认绑定本机，适合同一台电脑的两个浏览器窗口。默认使用 PeerServer Cloud 配对，浏览器使用 WebRTC 同步游戏，优先直连，需要时通过 Metered TURN 中继。
 
-房主发完房间号后请回到游戏页面。短暂掉线时，房主会用原房间号重新连接，来宾会自动尝试重新加入。房间状态保存在房主页面，刷新或关闭该页面会丢失房间。若提示「房主已响应，但两端无法直连」，可以切换流量和 Wi-Fi，或让两人连接同一个 Wi-Fi。当前没有配置中继服务，部分网络组合无法直连。
+房主发完房间号后请回到游戏页面。短暂掉线时，房主会用原房间号重新连接，来宾会自动尝试重新加入。房间状态保存在房主页面，刷新或关闭该页面会丢失房间。
+
+中继使用免绑卡的 Global Free Trial 档位，当前每月 500 MB，达到额度后停止服务，不自动扣费。20 GB Free-Tier 档位标注仅适用于开发测试，当前没有选用。免费额度和套餐规则以服务商后台为准。
+
+本机复制 `.env.example` 为 `.env.local`，填写凭据级 `Get Credential` 接口地址。发布时由仓库的 GitHub Actions Secret `VITE_TURN_CREDENTIALS_URL` 注入。该接口仅访问一条 TURN 凭据，适用于客户端，应用会在建房和加入时获取最新 ICE 配置。管理员 Secret Key 不得用于客户端。取消连接会中止配置请求，加载超时或服务不可用时页面会提示重试。
 
 把本目录的文件提交到独立 GitHub 仓库的 `main` 分支。在仓库的 **Settings → Pages → Source** 选择 **GitHub Actions**，然后运行仓库中的 **Deploy game to GitHub Pages** 工作流。发布完成后使用工作流输出的 Pages 地址。GitHub Pages 托管静态资源，PeerServer Cloud 负责房间配对。发布无需在网页里配置 GitHub 令牌。
 

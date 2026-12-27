@@ -18,12 +18,14 @@ export function validCode(code) {
   return code.length === 8 && [...code].every(character => alphabet.includes(character))
 }
 
-export function connectRoom({ host, code, onReady, onPresence, onMessage, onError }, PeerClient = Peer) {
+export function connectRoom({ host, code, iceServers = [], onReady, onPresence, onMessage, onError }, PeerClient = Peer) {
   const options = local ? {
     host: '127.0.0.1', port: 9000, path: '/duo', secure: false, config: { iceServers: [] }
   } : {
-    // PeerJS still lists its discontinued TURN servers in the default config.
-    config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] }
+    config: { iceServers: [
+      { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+      ...iceServers
+    ] }
   }
   const id = prefix + code
   const peer = new PeerClient(host ? id : prefix + 'guest-' + roomCode(), options)
@@ -86,7 +88,9 @@ export function connectRoom({ host, code, onReady, onPresence, onMessage, onErro
     clearTimeout(iceTimer)
     clearTimeout(joinTimer)
     previous.close()
-    if (attempts >= 2) return fail(answered ? noRoute : noAnswer)
+    if (attempts >= 2) return fail(answered
+      ? (iceServers.length ? '已联系房主，但游戏通道连接失败。请检查网络或中继免费额度后重试。' : noRoute)
+      : noAnswer)
     onPresence(false, ready ? '正在重新连接房主…' : '正在重试，请让房主保持游戏页面打开…')
     if (!peer.open) waitForServer()
     else joinTimer = setTimeout(join, 1000)

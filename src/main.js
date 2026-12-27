@@ -1,6 +1,7 @@
 import './style.css'
 import { applyAction, canRattle, colors, command, lobby, requiredBeans } from './game.js'
 import { connectRoom, normalizeCode, roomCode, validCode } from './room.js'
+import { loadRelayServers } from './relay.js'
 import { getAudioStatus, muteSound, onAudioStatusChange, playDrag, unlockAudio } from './audio.js'
 import { mountTable } from './table.js'
 import { mountLocalGames } from './reaction.js'
@@ -11,6 +12,7 @@ const sections = ['home', 'room', 'game', 'result', 'local-games', 'reaction', '
 const colorNames = Object.fromEntries(colors.map(({ id, label }) => [id, label]))
 let state = lobby()
 let session
+let roomRequest
 let seat = 0
 let code = ''
 let inRoom = false
@@ -255,7 +257,7 @@ function rattle(quantity, speed, pan, impact = false) {
   session?.send({ kind: 'rattle', weight, speed, impact })
 }
 
-function enterRoom(host, room) {
+async function enterRoom(host, room) {
   unlockAudio()
   code = room
   seat = host ? 0 : 1
@@ -265,9 +267,15 @@ function enterRoom(host, room) {
   lastRemoteSound = { slide: -Infinity, impact: -Infinity }
   showNotice(host ? '正在创建房间…' : '正在连接房主…')
   render()
+  const request = new AbortController()
+  roomRequest = request
+  let loadingRelay = true
   try {
+    const iceServers = await loadRelayServers(request.signal)
+    if (request.signal.aborted) return
+    loadingRelay = false
     session = connectRoom({
-      host, code,
+      host, code, iceServers,
       onReady() {
         busy = false
         inRoom = true
@@ -308,12 +316,17 @@ function enterRoom(host, room) {
       }
     })
   } catch {
+    if (request.signal.aborted) return
     leaveRoom()
-    showNotice('当前浏览器无法开启联机，请用新版 Chrome、Edge、Firefox 或 Safari 重试。')
+    showNotice(loadingRelay
+      ? '中继配置加载失败，请检查网络或免费额度后重试。'
+      : '当前浏览器无法开启联机，请用新版 Chrome、Edge、Firefox 或 Safari 重试。')
   }
 }
 
 function leaveRoom() {
+  roomRequest?.abort()
+  roomRequest = undefined
   clearTimeout(settleTimer)
   session?.close()
   session = undefined
