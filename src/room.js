@@ -76,7 +76,7 @@ export function connectRoom({ host, code, iceServers = [], onReady, onPresence, 
     attempts++
     channel = peer.connect(id, { reliable: true, serialization: 'json' })
     attach(channel)
-    joinTimer = setTimeout(retryJoin, attempts === 1 ? 10000 : 15000)
+    joinTimer = setTimeout(retryJoin, attempts < 3 ? 10000 : 15000)
   }
 
   function retryJoin() {
@@ -88,12 +88,12 @@ export function connectRoom({ host, code, iceServers = [], onReady, onPresence, 
     clearTimeout(iceTimer)
     clearTimeout(joinTimer)
     previous.close()
-    if (attempts >= 2) return fail(answered
+    if (attempts >= 3) return fail(answered
       ? (iceServers.length ? '已联系房主，但游戏通道连接失败。请检查网络或中继免费额度后重试。' : noRoute)
       : noAnswer)
     onPresence(false, ready ? '正在重新连接房主…' : '正在重试，请让房主保持游戏页面打开…')
     if (!peer.open) waitForServer()
-    else joinTimer = setTimeout(join, 1000)
+    else joinTimer = setTimeout(join, attempts * 1000)
   }
 
   function waitForServer() {

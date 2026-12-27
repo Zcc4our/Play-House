@@ -121,9 +121,11 @@ for (const answered of [true, false]) {
     peer.reconnect()
     tick(10000)
     tick(1000)
-    if (answered) connections[1].peerConnection.remoteDescription = { type: 'answer' }
+    tick(10000)
+    tick(2000)
+    if (answered) connections[2].peerConnection.remoteDescription = { type: 'answer' }
     tick(15000)
     assert.match(errors[0], answered ? /无法直连/ : /暂未响应/)
-    assert.equal(connections.length, 2)
+    assert.equal(connections.length, 3)
   })
 }
