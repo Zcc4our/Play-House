@@ -6,6 +6,7 @@ import { getAudioStatus, muteSound, onAudioStatusChange, playDrag, unlockAudio }
 import { mountTable } from './table.js'
 import { mountLocalGames } from './reaction.js'
 import { mountPractice } from './practice.js'
+import './ui.css'
 
 const $ = id => document.getElementById(id)
 const sections = ['home', 'room', 'game', 'result', 'local-games', 'reaction', 'practice']

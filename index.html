@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="小屋，和搭档玩本地与联机小游戏。">
-  <meta name="theme-color" content="#f8efe4">
+  <meta name="theme-color" content="#f6f4ee">
   <link rel="icon" href="data:,">
   <title>小屋</title>
 </head>
@@ -22,12 +22,13 @@
   <main>
     <section class="home" id="home">
       <div class="home-content">
-        <h1>今晚，<br>玩一局。</h1>
-        <p class="intro">选个小游戏，和搭档玩一会儿。</p>
+        <p class="section-kicker">两个人的游戏时间</p>
+        <h1>和搭档，<br>一起玩。</h1>
+        <p class="intro">一台设备玩本地小游戏，<br>也可以创建房间，邀请远方的搭档。</p>
         <div class="entry-actions" id="entry-actions">
           <button class="primary entry" id="create" type="button">创建双人房间 <span aria-hidden="true">＋</span></button>
           <button class="secondary entry" id="show-join" type="button">加入房间</button>
-          <button class="quiet entry local" id="local" type="button">本地游戏</button>
+          <button class="secondary entry" id="local" type="button">本地小游戏</button>
         </div>
         <form id="join-form" hidden>
           <label for="room-input">输入房间号</label>
@@ -43,7 +44,11 @@
     </section>
 
     <section id="local-games" class="local-lobby" hidden>
-      <h1>本地小游戏</h1>
+      <div class="page-heading">
+        <p class="section-kicker">一台设备，随时开始</p>
+        <h1>本地小游戏</h1>
+        <p class="muted">自己玩一会儿，或和搭档共享一个屏幕。</p>
+      </div>
       <div class="local-games-grid">
         <button id="local-reaction" class="local-game-tile available" type="button">
           <span class="reaction-tile-art" aria-hidden="true"><i></i><i></i></span>
@@ -63,13 +68,16 @@
 
     <section id="reaction" class="reaction-page" hidden>
       <div id="reaction-setup">
-        <div class="reaction-mode-switch" role="group" aria-label="反应力游戏模式">
-          <button id="reaction-solo" type="button" aria-pressed="true">单人测试</button>
-          <button id="reaction-duo" type="button" aria-pressed="false">双人同屏</button>
+        <div class="reaction-intro">
+          <p class="section-kicker">本地小游戏 / 反应力</p>
+          <h1>等变色，<br>再出手。</h1>
+          <p id="reaction-rules" class="reaction-rules"></p>
+          <div class="reaction-mode-switch" role="group" aria-label="反应力游戏模式">
+            <button id="reaction-solo" type="button" aria-pressed="true">单人测试</button>
+            <button id="reaction-duo" type="button" aria-pressed="false">双人同屏</button>
+          </div>
+          <p id="reaction-phone-hint" class="reaction-phone-hint" hidden>双人同屏仅限手机打开，每人使用半个屏幕。</p>
         </div>
-        <p id="reaction-phone-hint" class="reaction-phone-hint" hidden>双人同屏仅限手机打开，每人使用半个屏幕。</p>
-        <h1>等变色，<br>再出手。</h1>
-        <p id="reaction-rules" class="reaction-rules"></p>
         <button id="reaction-start" class="reaction-start" type="button">开始 5 轮测试</button>
       </div>
       <div id="reaction-summary" class="reaction-summary" hidden>
@@ -77,8 +85,8 @@
         <p class="reaction-average"><strong id="reaction-average"></strong><span>ms</span></p>
         <div id="reaction-solo-records"></div>
         <div class="reaction-result-actions">
-          <button id="reaction-retry" type="button">再测 5 轮</button>
-          <button id="reaction-modes" type="button">选择模式</button>
+          <button id="reaction-retry" class="primary" type="button">再测 5 轮</button>
+          <button id="reaction-modes" class="secondary" type="button">选择模式</button>
         </div>
       </div>
       <div id="reaction-stage" class="reaction-stage" data-mode="solo" data-phase="ready" hidden>
@@ -110,6 +118,7 @@
     <section id="practice" class="practice-page" hidden>
       <div class="practice-setup" id="practice-setup">
         <div class="practice-intro">
+          <p class="section-kicker">本地小游戏 / 跟练</p>
           <h1>提肛练习</h1>
           <p>等金色提示落到圆环，<br>夹紧，然后放松。</p>
           <div class="practice-preview" aria-hidden="true"><i></i><span>夹</span><b></b></div>
@@ -152,6 +161,7 @@
     <section id="room" class="room" hidden>
       <div class="room-heading">
         <div>
+          <p class="section-kicker">两台设备，一起玩</p>
           <h1>双人房间</h1>
           <p class="muted" id="room-status" role="status"></p>
         </div>
@@ -165,7 +175,7 @@
       </div>
       <h2>选择游戏</h2>
       <div class="games" id="games"></div>
-      <button class="primary" id="start" type="button">开始彩虹豆</button>
+      <div class="room-footer"><p class="muted">房主选好游戏，两人到齐后就能开始。</p><button class="primary" id="start" type="button">开始彩虹豆</button></div>
     </section>
 
     <section id="game" class="game" hidden>
